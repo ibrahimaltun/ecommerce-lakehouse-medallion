@@ -121,3 +121,15 @@ Reads the raw CSV from MinIO/Silo, adds ingestion metadata, and saves it as a De
 python src/02_bronze_ingestion.py
 ```
 
+### Step 3: Silver Cleansing & ACID Merge
+Deduplicates orders, standardizes date formats, routes invalid/negative records to `s3a://lakehouse/quarantine/orders_invalid`, and performs a Delta Lake ACID `MERGE` (Upsert) into `s3a://lakehouse/silver/orders`.
+```bash
+python src/03_silver_cleansing.py
+```
+
+### Step 4: Gold Aggregation & Time Travel Audit
+Aggregates clean Silver data into BI-ready KPI tables (`daily_revenue` and `category_performance`) under `s3a://lakehouse/gold/` and displays Delta Lake version history.
+```bash
+python src/04_gold_aggregation.py
+```
+
